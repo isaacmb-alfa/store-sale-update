@@ -1,0 +1,202 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: #f0f0f0;        /* store-cream */
+  --foreground: #2d2d2d;        /* store-charcoal */
+  --card: #ffffff;
+  --card-foreground: #2d2d2d;
+  --popover: #ffffff;
+  --popover-foreground: #2d2d2d;
+  --primary: #004aad;           /* brand-blue */
+  --primary-foreground: #ffffff;
+  --secondary: #f0f4fb;
+  --secondary-foreground: #2d2d2d;
+  --muted: #f0f4fb;
+  --muted-foreground: #a6a6a6;  /* brand-gray */
+  --accent: #f0f0f0;
+  --accent-foreground: #2d2d2d;
+  --destructive: rgb(231, 0, 11);
+  --destructive-foreground: rgb(231, 0, 11);
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #004aad;              /* brand-blue */
+  --chart-1: #004aad;
+  --chart-2: #ff6b35;
+  --chart-3: #ffde59;
+  --chart-4: rgb(173, 70, 255);
+  --chart-5: rgb(0, 150, 137);
+  --radius: 0.625rem;
+  --sidebar: #003d91;           /* brand-blue oscuro */
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #004aad;
+  --sidebar-accent: rgba(255,255,255,0.08);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(0,0,0,0.15);
+  --sidebar-ring: #004aad;
+}
+
+.dark {
+  --background: #1a1f2e;
+  --foreground: #f0f4fb;
+  --card: #1e2536;
+  --card-foreground: #f0f4fb;
+  --popover: #1e2536;
+  --popover-foreground: #f0f4fb;
+  --primary: #3d7ae0;
+  --primary-foreground: #ffffff;
+  --secondary: #252d40;
+  --secondary-foreground: #f0f4fb;
+  --muted: #252d40;
+  --muted-foreground: #a6a6a6;
+  --accent: #252d40;
+  --accent-foreground: #f0f4fb;
+  --destructive: rgb(130, 24, 26);
+  --destructive-foreground: rgb(251, 44, 54);
+  --border: #2d3a52;
+  --input: #2d3a52;
+  --ring: #3d7ae0;
+  --chart-1: #3d7ae0;
+  --chart-2: #ff6b35;
+  --chart-3: #ffde59;
+  --chart-4: rgb(173, 70, 255);
+  --chart-5: rgb(0, 188, 125);
+  --sidebar: #002a6a;
+  --sidebar-foreground: #f0f4fb;
+  --sidebar-primary: #3d7ae0;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgba(255,255,255,0.06);
+  --sidebar-accent-foreground: #f0f4fb;
+  --sidebar-border: rgba(0,0,0,0.25);
+  --sidebar-ring: #3d7ae0;
+}
+
+@theme inline {
+  --font-sans: var(--font-dm);
+  --font-dm: var(--font-dm);
+  --font-sora: var(--font-sora);
+  --font-mono: 'Geist Mono', 'Geist Mono Fallback';
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* ── Design System ICAA Tienda ─────────────────────── */
+  /* Colores compartidos con la iglesia */
+  --color-brand-blue:   #004aad;
+  --color-brand-yellow: #ffde59;
+  --color-brand-black:  #000000;
+  --color-brand-gray:   #a6a6a6;
+  --color-brand-white:  #ffffff;
+
+  /* Colores propios de la tienda */
+  --color-store-orange:   #ff6b35;
+  --color-store-cream:    #f0f0f0;
+  --color-store-charcoal: #2d2d2d;
+
+  /* Aliases de backcompat (brand-500 → azul institucional) */
+  --color-brand-500: #004aad;
+  --color-brand-600: #003d91;
+  --color-brand-700: #002f6f;
+  --color-brand-50:  #e8eef8;
+  --color-brand-100: #c5d4ee;
+  /* ────────────────────────────────────────────────────── */
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Dark mode support */
+html {
+  color-scheme: light dark;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+/* Accessibility: Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Safe areas for notched devices */
+@supports (padding: max(0px)) {
+  body {
+    /* padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right)); */
+  }
+}
+
+/* Typography improvements */
+h1, h2, h3, h4, h5, h6 {
+  text-wrap: balance;
+}
+
+/* Ellipsis in loading states */
+@keyframes ellipsis {
+  0% { content: "…"; }
+  33% { content: "."; }
+  66% { content: ".."; }
+  100% { content: "…"; }
+}
+
+/* Ensure focus states are never removed */
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
