@@ -10,6 +10,7 @@ declare module "next-auth" {
     user: {
       id: string
       role: string
+      tenantId: string
     } & DefaultSession["user"]
   }
 }
@@ -34,6 +35,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         const user = await prisma.user.findUnique({
           where: { email: emailLower },
+          include: { tenant: true },
         })
 
         if (!user) {
@@ -56,7 +58,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null
         }
 
-        console.log(`[AUTH] Login exitoso: ${emailLower} (Rol: ${user.role})`)
+        console.log(`[AUTH] Login exitoso: ${emailLower} (Rol: ${user.role}, Tenant: ${user.tenantId})`)
 
         return {
           id: user.id,
@@ -64,6 +66,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           name: user.name,
           image: user.image,
           role: user.role || "USER",
+          tenantId: user.tenantId,
         }
       },
     }),
@@ -80,6 +83,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.id = user.id
         // @ts-ignore
         token.role = user.role
+        // @ts-ignore
+        token.tenantId = user.tenantId
       }
       return token
     },
@@ -87,6 +92,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (session.user && token) {
         session.user.id = token.id as string
         session.user.role = token.role as string
+        session.user.tenantId = token.tenantId as string
       }
       return session
     },

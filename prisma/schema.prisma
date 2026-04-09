@@ -39,17 +39,27 @@ model Session {
 
 model User {
   id            String    @id @default(cuid())
+  tenantId      String
   name          String?
   email         String?   @unique
   emailVerified DateTime? @map("email_verified")
   password      String?   // Para autenticación con credenciales
   image         String?
   role          Role      @default(ENCARGADO)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   accounts      Account[]
   sessions      Session[]
   sales         Sale[]
   stockMovements StockMovement[]
 
+  @@index([tenantId])
+  @@index([email])
+  @@unique([tenantId, email])
+  @@index([deletedAt])
   @@map("users")
 }
 
@@ -69,38 +79,82 @@ enum Role {
   VENDEDOR
 }
 
+// Tenant Model — Multi-Tenancy Foundation
+model Tenant {
+  id            String    @id @default(cuid())
+  name          String
+  slug          String    @unique
+  description   String?
+  plan          String    @default("basic")  // basic | pro | enterprise
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  users             User[]
+  segments          Segment[]
+  categories        Category[]
+  products          Product[]
+  priceLists        PriceList[]
+  sales             Sale[]
+  stockMovements    StockMovement[]
+  syncQueue         SyncQueue[]
+
+  @@index([slug])
+  @@index([deletedAt])
+  @@map("tenants")
+}
+
 // Business Models
 model Segment {
   id          String    @id @default(cuid())
-  name        String    @unique  // "Dulces Sueltos", "Refrescos", etc.
-  slug        String    @unique  // "dulces_sueltos", "refrescos"
+  tenantId    String
+  name        String    // "Dulces Sueltos", "Refrescos", etc.
+  slug        String    // "dulces_sueltos", "refrescos"
   color       String    @default("bg-emerald-100") // Bootstrap class para color
   textColor   String    @default("text-emerald-800") // Bootstrap class para texto
   description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   categories  Category[]
 
+  @@unique([tenantId, slug])
+  @@index([tenantId])
+  @@index([deletedAt])
   @@map("segments")
 }
 
 model Category {
   id               String    @id @default(cuid())
+  tenantId         String
   name             String
-  slug             String    @unique
+  slug             String
   segmentId        String    @map("segment_id")
   marginPercentage Float     @map("margin_percentage")
   description      String?
-  products         Product[]
-  
-  segment          Segment   @relation(fields: [segmentId], references: [id], onDelete: Restrict)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  deletedAt        DateTime?
 
+  tenant           Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  segment          Segment   @relation(fields: [segmentId], references: [id], onDelete: Restrict)
+  products         Product[]
+
+  @@unique([tenantId, slug])
+  @@index([tenantId])
+  @@index([segmentId])
+  @@index([deletedAt])
   @@map("categories")
 }
 
 model Product {
   id            String    @id @default(cuid())
+  tenantId      String
   name          String
-  sku           String?   @unique
-  barcode       String?   @unique
+  sku           String?
+  barcode       String?
   categoryId    String    @map("category_id")
   costPrice     Float     @map("cost_price")
   sellingPrice  Float     @map("selling_price")
@@ -108,16 +162,26 @@ model Product {
   minStock      Int       @default(0) @map("min_stock")
   unit          String
   active        Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
   
+  tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   category      Category  @relation(fields: [categoryId], references: [id])
   saleItems     SaleItem[]
   stockMovements StockMovement[]
 
+  @@unique([tenantId, sku])
+  @@unique([tenantId, barcode])
+  @@index([tenantId])
+  @@index([categoryId])
+  @@index([deletedAt])
   @@map("products")
 }
 
 model Sale {
   id            String     @id @default(cuid())
+  tenantId      String
   userId        String     @map("user_id")
   totalAmount   Float      @map("total_amount")
   paymentMethod String     @map("payment_method")
@@ -125,11 +189,17 @@ model Sale {
   change        Float?     @map("change")
   notes         String?
   createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt
+  deletedAt     DateTime?
 
+  tenant        Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   user          User       @relation(fields: [userId], references: [id])
   items         SaleItem[]
   stockMovements StockMovement[]
 
+  @@index([tenantId])
+  @@index([userId])
+  @@index([deletedAt])
   @@map("sales")
 }
 
@@ -156,6 +226,7 @@ enum MovementType {
 
 model StockMovement {
   id         String       @id @default(cuid())
+  tenantId   String
   productId  String       @map("product_id")
   type       MovementType
   quantity   Int
@@ -163,20 +234,55 @@ model StockMovement {
   userId     String       @map("user_id")
   saleId     String?      @map("sale_id")
   createdAt  DateTime     @default(now()) @map("created_at")
+  updatedAt  DateTime     @updatedAt
+  deletedAt  DateTime?
 
+  tenant     Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   product    Product      @relation(fields: [productId], references: [id])
   user       User         @relation(fields: [userId], references: [id])
   sale       Sale?        @relation(fields: [saleId], references: [id], onDelete: Cascade)
 
+  @@index([tenantId])
+  @@index([productId])
+  @@index([userId])
+  @@index([deletedAt])
   @@map("stock_movements")
 }
 
 model PriceList {
   id          String   @id @default(cuid())
+  tenantId    String
   name        String
   generatedBy String   @map("generated_by")
   createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
   isActive    Boolean  @default(true) @map("is_active")
 
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+  @@index([deletedAt])
   @@map("price_lists")
+}
+
+// Sync Queue — Offline-First Support
+model SyncQueue {
+  id          String   @id @default(cuid())
+  tenantId    String
+  entity      String   // "Product" | "Sale" | "StockMovement" etc
+  entityId    String
+  action      String   // "create" | "update" | "delete"
+  payload     Json
+  createdAt   DateTime @default(now())
+  syncedAt    DateTime?
+  error       String?
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([syncedAt])
+  @@index([createdAt])
+  @@map("sync_queue")
 }
